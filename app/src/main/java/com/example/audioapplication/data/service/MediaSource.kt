@@ -1,8 +1,10 @@
 package com.example.audioapplication.data.service
 
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import com.example.audioapplication.data.mappers.toMediaItem
 import com.example.audioapplication.data.model.TrackItem
+import com.example.audioapplication.data.service.constants.K
 import com.example.audioapplication.domain.repository.TrackRepository
 import javax.inject.Inject
 
@@ -12,6 +14,7 @@ interface MediaSource {
     val mediaItems: List<MediaItem>
 
     suspend fun load()
+    fun getRootItem(): MediaItem
     fun whenReady(performAction: OnReadyListener): Boolean
     fun refresh()
 
@@ -43,7 +46,8 @@ class DefaultMediaSource @Inject constructor(
 
     private var trackItems = listOf<TrackItem>()
 
-    override val mediaItems: List<MediaItem> = trackItems.map { it.toMediaItem() }
+    override val mediaItems: List<MediaItem>
+        get() = trackItems.map { it.toMediaItem() }
 
     override suspend fun load() {
         state = MediaSource.State.INITIALIZING
@@ -55,12 +59,24 @@ class DefaultMediaSource @Inject constructor(
         }
     }
 
+    override fun getRootItem(): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(K.MEDIA_ROOT_ID)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setIsBrowsable(false)
+                    .setIsPlayable(false)
+                    .build()
+            )
+            .build()
+
     override fun whenReady(performAction: OnReadyListener) =
         when (state) {
             MediaSource.State.CREATED, MediaSource.State.INITIALIZING -> {
                 onReadyListeners.add(performAction)
                 false
             }
+
             else -> {
                 performAction.invoke(state != MediaSource.State.ERROR)
                 true
