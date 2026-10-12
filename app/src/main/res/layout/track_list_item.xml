@@ -36,15 +36,17 @@
             android:layout_marginTop="@dimen/margin_large"/>
 
     <ImageView
-            android:id="@+id/playPauseImageView"
+            android:id="@+id/playImageView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/play_pause"
+            android:minWidth="@dimen/icon_small_size"
+            android:minHeight="@dimen/icon_small_size"
+            android:contentDescription="@string/content_description_play_pause"
             app:layout_constraintStart_toStartOf="@id/songDuration"
             app:layout_constraintEnd_toEndOf="@id/songDuration"
             app:layout_constraintTop_toTopOf="@id/songTitle"
             app:layout_constraintBottom_toBottomOf="@+id/songTitle"
-            android:src="@drawable/play_arrow"/>
+            android:src="@drawable/play_rounded"/>
 
     <TextView
             android:id="@+id/songDuration"
@@ -56,5 +58,4 @@
             app:layout_constraintBottom_toBottomOf="@id/songArtist"
             android:layout_marginEnd="@dimen/margin_medium"
             tools:text="3:20"/>
-
 </androidx.constraintlayout.widget.ConstraintLayout>

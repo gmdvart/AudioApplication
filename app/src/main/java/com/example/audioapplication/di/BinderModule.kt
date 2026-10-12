@@ -1,17 +1,37 @@
 package com.example.audioapplication.di
 
-import com.example.audioapplication.data.repository.TrackRepositoryImpl
-import com.example.audioapplication.data.service.DefaultMediaSource
-import com.example.audioapplication.data.service.MediaSource
-import com.example.audioapplication.domain.repository.TrackRepository
+import com.example.audioapplication.data.local.repo.TrackLocalRepositoryImpl
+import com.example.audioapplication.data.service.source.DefaultMediaItemSource
+import com.example.audioapplication.data.service.source.MediaItemSource
+import com.example.audioapplication.data.local.repo.TrackLocalRepository
+import com.example.audioapplication.domain.main.usecases.BrowseMediaItemsUseCase
+import com.example.audioapplication.domain.main.usecases.BrowseMediaItemsUseCaseImpl
+import com.example.audioapplication.domain.main.usecases.GetCurrentTracksUseCase
+import com.example.audioapplication.domain.main.usecases.GetCurrentTracksUseCaseImpl
+import com.example.audioapplication.domain.main.usecases.GetLibraryRootMediaItemUseCase
+import com.example.audioapplication.domain.main.usecases.GetLibraryRootMediaItemUseCaseImpl
+import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCase
+import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCaseImpl
 import dagger.Binds
 import dagger.Module
 
 @Module
 abstract class BinderModule {
     @Binds
-    abstract fun bindTrackRepositoryImplToTrackRepository(trackRepositoryImpl: TrackRepositoryImpl): TrackRepository
+    abstract fun bindTrackRepositoryImplToTrackRepository(trackRepositoryImpl: TrackLocalRepositoryImpl): TrackLocalRepository
 
     @Binds
-    abstract fun bindDefaultMediaSourceToMediaSource(defaultMediaSource: DefaultMediaSource): MediaSource
+    abstract fun bindDefaultMediaSourceToMediaSource(defaultMediaSource: DefaultMediaItemSource): MediaItemSource
+
+    @Binds
+    abstract fun bindBrowseMediaItemsUseCase(browseMediaItemsUseCaseImpl: BrowseMediaItemsUseCaseImpl): BrowseMediaItemsUseCase
+
+    @Binds
+    abstract fun bindGetCurrentTracksUseCase(getCurrentTracksUseCaseImpl: GetCurrentTracksUseCaseImpl): GetCurrentTracksUseCase
+
+    @Binds
+    abstract fun bindGetLibraryRooMediaItemUseCase(getLibraryRootMediaItemUseCaseImpl: GetLibraryRootMediaItemUseCaseImpl): GetLibraryRootMediaItemUseCase
+
+    @Binds
+    abstract fun bindGetPlaybackInfoUseCase(getPlaybackInfoUseCaseImpl: GetPlaybackInfoUseCaseImpl): GetPlaybackInfoUseCase
 }

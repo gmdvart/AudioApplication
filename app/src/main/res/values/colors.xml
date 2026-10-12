@@ -2,4 +2,7 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+<!--    Theme colors-->
+    <color name="brand">#FF444444</color>
+    <color name="selected">#AFAFAF</color>
 </resources>

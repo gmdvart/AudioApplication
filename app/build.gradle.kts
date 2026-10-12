@@ -44,11 +44,14 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
     // AndroidX
-    implementation(libs.lifecycle.viewmodel.ktx)
-    implementation(libs.frament.ktx)
+    implementation(libs.bundles.androidx.ktx)
     // Media 3
     implementation(libs.bundles.media3)
     // Dagger 2
     implementation(libs.dagger)
     kapt(libs.dagger.compiler)
+    // LeakCanary
+    debugImplementation(libs.leakcanary.android)
+    // Coil
+    implementation(libs.coil)
 }

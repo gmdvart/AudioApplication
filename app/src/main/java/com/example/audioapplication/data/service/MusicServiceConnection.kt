@@ -2,18 +2,23 @@ package com.example.audioapplication.data.service
 
 import android.content.ComponentName
 import android.content.Context
-import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaBrowser
 import androidx.media3.session.SessionToken
+import com.example.audioapplication.data.service.constants.K
+import com.example.audioapplication.data.service.mapper.toTrack
+import com.example.audioapplication.domain.main.model.PlaybackInfo
+import com.example.audioapplication.domain.main.model.Track
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -23,20 +28,42 @@ class MusicServiceConnection @Inject constructor(private val context: Context) {
     private val browser: MediaBrowser?
         get() = if (browserFuture.isDone && !browserFuture.isCancelled) browserFuture.get() else null
 
-    private val _mediaItemsInPlay = MutableStateFlow<List<MediaItem>>(listOf())
-    val mediaItemsInPlay: StateFlow<List<MediaItem>>
-        get() = _mediaItemsInPlay.asStateFlow()
+    private var isDurationTimerActive = false
+    private var durationTimerCoroutineScope: CoroutineScope? = null
 
-    private val _currentPlayableMediaItem = MutableStateFlow<MediaItem?>(null)
-    val currentPlayableMediaItem: StateFlow<MediaItem?>
-        get() = _currentPlayableMediaItem.asStateFlow()
+    private val _libraryRootMediaItem = MutableStateFlow<MediaItem?>(null)
+    val libraryRootMediaItem: StateFlow<MediaItem?>
+        get() = _libraryRootMediaItem.asStateFlow()
 
-    private val _isPlayingAudio = MutableStateFlow<Boolean>(false)
-    val isPlayingAudio: StateFlow<Boolean>
-        get() = _isPlayingAudio.asStateFlow()
+    private val _currentTracks = MutableStateFlow<List<Track>>(listOf())
+    val currentTracks: StateFlow<List<Track>>
+        get() = _currentTracks.asStateFlow()
+
+    private val _playbackInfo = MutableStateFlow(PlaybackInfo())
+    val playbackInfo: StateFlow<PlaybackInfo?>
+        get() = _playbackInfo.asStateFlow()
 
     init {
         initializeMediaBrowser()
+        startCurrentDurationTimer()
+    }
+
+    private fun startCurrentDurationTimer() {
+        isDurationTimerActive = true
+
+        durationTimerCoroutineScope = CoroutineScope(Dispatchers.Main)
+        durationTimerCoroutineScope?.launch {
+            while (isDurationTimerActive) {
+                _playbackInfo.update { it.copy(currentDuration = browser?.currentPosition ?: 0) }
+                delay(K.UPDATE_INTERVAL)
+            }
+        }
+    }
+
+    private fun stopCurrentDurationTimer() {
+        isDurationTimerActive = false
+
+        durationTimerCoroutineScope?.cancel()
     }
 
     private fun initializeMediaBrowser() {
@@ -56,39 +83,40 @@ class MusicServiceConnection @Inject constructor(private val context: Context) {
         val rootItemFuture = browser.getLibraryRoot(null)
         rootItemFuture.run {
             addListener({
-                val parentId = get().value!!.mediaId
-                browseMediaItems(parentId)
+                val libraryRoot = get().value
+                _libraryRootMediaItem.update { libraryRoot }
             }, MoreExecutors.directExecutor())
         }
     }
 
-    private fun browseMediaItems(parentId: String) {
+    fun browseMediaItems(parentId: String) {
         val browser = browser ?: return
         val childrenItemFuture = browser.getChildren(parentId, 0, Int.MAX_VALUE, null)
         childrenItemFuture.run {
             addListener({
                 val mediaItems = get().value!!
-                _mediaItemsInPlay.update { mediaItems.toList() }
+                _currentTracks.update { mediaItems.map { it.toTrack() } }
             }, MoreExecutors.directExecutor())
         }
     }
 
     fun releaseMediaBrowser() {
+        stopCurrentDurationTimer()
         MediaBrowser.releaseFuture(browserFuture)
     }
 
-    fun selectItem(position: Int) {
+    fun selectItem(position: Int = browser?.currentMediaItemIndex ?: 0) {
         val browser = browser ?: return
 
         if (position == browser.currentMediaItemIndex && browser.mediaItemCount != 0) {
-            if (browser.isPlaying) browser.pause()
-            else browser.play()
+            playPause()
             return
         }
 
         with(browser) {
-            setMediaItems(_mediaItemsInPlay.value, position, C.TIME_UNSET)
-            shuffleModeEnabled = false
+            seekTo(position, C.TIME_UNSET)
+//            setMediaItems(_currentMediaItems.value, position, C.TIME_UNSET)
+//            shuffleModeEnabled = false
             prepare()
             play()
         }
@@ -102,10 +130,30 @@ class MusicServiceConnection @Inject constructor(private val context: Context) {
         browser?.seekToPreviousMediaItem()
     }
 
+    fun playPause() {
+        browser?.let {
+            if (it.isPlaying) it.pause()
+            else it.play()
+        }
+    }
+
+    fun seekTo(positionMs: Long) {
+        browser?.seekTo(positionMs)
+    }
+
     inner class ServiceConnectionPlayerListener : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
-            if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) _isPlayingAudio.update { player.isPlaying }
-            if (events.contains(Player.EVENT_MEDIA_METADATA_CHANGED)) _currentPlayableMediaItem.update { player.currentMediaItem }
+            if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) {
+                _playbackInfo.update { it.copy(isPlaying = player.isPlaying) }
+            }
+            if (events.contains(Player.EVENT_MEDIA_METADATA_CHANGED)) {
+                _playbackInfo.update {
+                    it.copy(
+                        track = player.currentMediaItem?.toTrack(),
+                        totalDuration = player.contentDuration
+                    )
+                }
+            }
         }
     }
 }

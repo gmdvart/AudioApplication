@@ -2,10 +2,7 @@ package com.example.audioapplication.data.service
 
 import android.app.PendingIntent
 import android.content.Intent
-import android.os.Build
-import android.util.Log
 import androidx.annotation.OptIn
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -14,7 +11,8 @@ import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import com.example.audioapplication.appComponent
 import com.example.audioapplication.data.service.constants.K
-import com.example.audioapplication.ui.MainActivity
+import com.example.audioapplication.data.service.source.MediaItemSource
+import com.example.audioapplication.presentation.main.MainActivity
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -30,7 +28,7 @@ class MusicService : MediaLibraryService() {
     lateinit var exoPlayer: ExoPlayer
 
     @Inject
-    lateinit var mediaSource: MediaSource
+    lateinit var mediaItemSource: MediaItemSource
 
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
@@ -39,7 +37,7 @@ class MusicService : MediaLibraryService() {
         application.appComponent.inject(this)
 
         serviceScope.launch {
-            mediaSource.load()
+            mediaItemSource.load()
         }
 
         mediaLibrarySession = MediaLibrarySession.Builder(this, exoPlayer, DefaultMediaLibrarySessionCallback())
@@ -59,8 +57,8 @@ class MusicService : MediaLibraryService() {
     @OptIn(UnstableApi::class)
     override fun onDestroy() {
         serviceScope.cancel()
-        mediaLibrarySession.release()
         mediaLibrarySession.player.release()
+        mediaLibrarySession.release()
         super.onDestroy()
     }
 
@@ -79,7 +77,7 @@ class MusicService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<MediaItem>> {
-            return Futures.immediateFuture(LibraryResult.ofItem(mediaSource.getRootItem(), params))
+            return Futures.immediateFuture(LibraryResult.ofItem(mediaItemSource.getRootMediaItem(), params))
         }
 
         override fun onGetChildren(
@@ -94,22 +92,16 @@ class MusicService : MediaLibraryService() {
 
             when (parentId) {
                 K.MEDIA_ROOT_ID -> {
-                    mediaSource.whenReady { isInitialized ->
+                    mediaItemSource.whenReady { isInitialized ->
                         if (isInitialized) {
-                            listenableFuture.set(
-                                LibraryResult.ofItemList(mediaSource.mediaItems, params)
-                            )
+                            listenableFuture.set(LibraryResult.ofItemList(mediaItemSource.mediaItems, params))
                         } else {
-                            listenableFuture.set(
-                                LibraryResult.ofItemList(emptyList(), params)
-                            )
+                            listenableFuture.set(LibraryResult.ofItemList(emptyList(), params))
                         }
                     }
                 }
                 else -> {
-                    listenableFuture.set(
-                        LibraryResult.ofError(LibraryResult.RESULT_ERROR_PERMISSION_DENIED)
-                    )
+                    listenableFuture.set(LibraryResult.ofError(LibraryResult.RESULT_ERROR_PERMISSION_DENIED))
                 }
             }
 
