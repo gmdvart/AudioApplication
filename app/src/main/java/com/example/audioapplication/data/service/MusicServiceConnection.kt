@@ -2,6 +2,7 @@ package com.example.audioapplication.data.service
 
 import android.content.ComponentName
 import android.content.Context
+import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -35,12 +36,13 @@ class MusicServiceConnection @Inject constructor(private val context: Context) {
     val libraryRootMediaItem: StateFlow<MediaItem?>
         get() = _libraryRootMediaItem.asStateFlow()
 
+    private var mediaItemsParentId: String? = null
     private val _currentTracks = MutableStateFlow<List<Track>>(listOf())
     val currentTracks: StateFlow<List<Track>>
         get() = _currentTracks.asStateFlow()
 
     private val _playbackInfo = MutableStateFlow(PlaybackInfo())
-    val playbackInfo: StateFlow<PlaybackInfo?>
+    val playbackInfo: StateFlow<PlaybackInfo>
         get() = _playbackInfo.asStateFlow()
 
     init {
@@ -91,10 +93,15 @@ class MusicServiceConnection @Inject constructor(private val context: Context) {
 
     fun browseMediaItems(parentId: String) {
         val browser = browser ?: return
+
+        if (mediaItemsParentId != parentId) mediaItemsParentId = parentId
+        else return
+
         val childrenItemFuture = browser.getChildren(parentId, 0, Int.MAX_VALUE, null)
         childrenItemFuture.run {
             addListener({
                 val mediaItems = get().value!!
+                browser.setMediaItems(mediaItems)
                 _currentTracks.update { mediaItems.map { it.toTrack() } }
             }, MoreExecutors.directExecutor())
         }
@@ -105,7 +112,7 @@ class MusicServiceConnection @Inject constructor(private val context: Context) {
         MediaBrowser.releaseFuture(browserFuture)
     }
 
-    fun selectItem(position: Int = browser?.currentMediaItemIndex ?: 0) {
+    fun selectMediaItem(position: Int) {
         val browser = browser ?: return
 
         if (position == browser.currentMediaItemIndex && browser.mediaItemCount != 0) {
@@ -114,9 +121,7 @@ class MusicServiceConnection @Inject constructor(private val context: Context) {
         }
 
         with(browser) {
-            seekTo(position, C.TIME_UNSET)
-//            setMediaItems(_currentMediaItems.value, position, C.TIME_UNSET)
-//            shuffleModeEnabled = false
+            seekToDefaultPosition(position)
             prepare()
             play()
         }
@@ -131,10 +136,7 @@ class MusicServiceConnection @Inject constructor(private val context: Context) {
     }
 
     fun playPause() {
-        browser?.let {
-            if (it.isPlaying) it.pause()
-            else it.play()
-        }
+        browser?.let { if (it.isPlaying) it.pause() else it.play() }
     }
 
     fun seekTo(positionMs: Long) {
@@ -146,7 +148,7 @@ class MusicServiceConnection @Inject constructor(private val context: Context) {
             if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) {
                 _playbackInfo.update { it.copy(isPlaying = player.isPlaying) }
             }
-            if (events.contains(Player.EVENT_MEDIA_METADATA_CHANGED)) {
+            if (events.contains(Player.EVENT_MEDIA_METADATA_CHANGED) && player.playWhenReady) {
                 _playbackInfo.update {
                     it.copy(
                         track = player.currentMediaItem?.toTrack(),

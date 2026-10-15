@@ -12,6 +12,8 @@ import com.example.audioapplication.domain.main.usecases.GetLibraryRootMediaItem
 import com.example.audioapplication.domain.main.usecases.GetLibraryRootMediaItemUseCaseImpl
 import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCase
 import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCaseImpl
+import com.example.audioapplication.domain.main.usecases.SelectMediaItemUseCase
+import com.example.audioapplication.domain.main.usecases.SelectMediaItemUseCaseImpl
 import dagger.Binds
 import dagger.Module
 
@@ -34,4 +36,7 @@ abstract class BinderModule {
 
     @Binds
     abstract fun bindGetPlaybackInfoUseCase(getPlaybackInfoUseCaseImpl: GetPlaybackInfoUseCaseImpl): GetPlaybackInfoUseCase
+
+    @Binds
+    abstract fun bindSelectItemUseCase(selectItemUseCaseImpl: SelectMediaItemUseCaseImpl): SelectMediaItemUseCase
 }

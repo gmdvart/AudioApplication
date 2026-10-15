@@ -4,7 +4,7 @@ import com.example.audioapplication.data.service.MusicServiceConnection
 import javax.inject.Inject
 
 interface BrowseMediaItemsUseCase {
-    fun invoke(parentId: String)
+    operator fun invoke(parentId: String)
 }
 
 class BrowseMediaItemsUseCaseImpl @Inject constructor(

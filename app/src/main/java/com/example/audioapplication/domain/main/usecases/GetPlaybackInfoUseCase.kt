@@ -6,11 +6,11 @@ import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
 interface GetPlaybackInfoUseCase {
-    operator fun invoke(): StateFlow<PlaybackInfo?>
+    operator fun invoke(): StateFlow<PlaybackInfo>
 }
 
 class GetPlaybackInfoUseCaseImpl @Inject constructor(
     private val musicServiceConnection: MusicServiceConnection
 ) : GetPlaybackInfoUseCase {
-    override fun invoke(): StateFlow<PlaybackInfo?> = musicServiceConnection.playbackInfo
+    override fun invoke(): StateFlow<PlaybackInfo> = musicServiceConnection.playbackInfo
 }
