@@ -9,7 +9,9 @@ import com.example.audioapplication.domain.main.usecases.GetCurrentTracksUseCase
 import com.example.audioapplication.domain.main.usecases.GetLibraryRootMediaItemUseCase
 import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCase
 import com.example.audioapplication.domain.main.usecases.SelectMediaItemUseCase
+import com.example.audioapplication.presentation.mappers.playbackinfo.toUiItem
 import com.example.audioapplication.presentation.mappers.track.toUiItem
+import com.example.audioapplication.presentation.models.PlaybackInfoItem
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -26,6 +28,13 @@ class MainActivityViewModel(
     private val getPlaybackInfoUseCase: GetPlaybackInfoUseCase
 ) : ViewModel() {
 
+    val playbackInfoItem = getPlaybackInfoUseCase()
+        .map { it.toUiItem() }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000L),
+            null
+        )
 
     val trackItems = combine(getCurrentTracksUseCase(), getPlaybackInfoUseCase()) {
         currentTracks, playbackInfo ->

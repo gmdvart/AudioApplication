@@ -3,21 +3,24 @@ package com.example.audioapplication.presentation.main
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
-import androidx.activity.enableEdgeToEdge
+import android.widget.FrameLayout
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.audioapplication.R
 import com.example.audioapplication.appComponent
 import com.example.audioapplication.databinding.ActivityMainBinding
 import com.example.audioapplication.presentation.adapter.TrackListItemAdapter
+import com.example.audioapplication.presentation.main.controller.PlayerSheetController
 import com.example.audioapplication.presentation.util.collectLatestState
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import javax.inject.Inject
 
 class MainActivity : AppCompatActivity() {
@@ -29,11 +32,12 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var factory: MainActivityViewModel.Factory
 
+    private lateinit var playerSheetController: PlayerSheetController
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        handleEdgeToEdge()
 
         activityResultLauncher =
             registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
@@ -41,6 +45,16 @@ class MainActivity : AppCompatActivity() {
                     && permissions[Manifest.permission.READ_MEDIA_AUDIO] == true
                 ) {
                     applicationContext.appComponent.inject(this)
+
+                    val bottomSheetBehavior = binding.setUpPlayerSheet()
+                    playerSheetController = PlayerSheetController(
+                        bottomSheetBehavior,
+                        binding.recyclerView,
+                        resources.getDimensionPixelSize(R.dimen.collapsed_player_height)
+                    )
+
+                    binding.handleEdgeToEdge()
+                    binding.collectPlaybackInfo()
                     binding.collectTracks()
                 } else {
                     binding.permissionsAreRequiredTextView.visibility = View.VISIBLE
@@ -54,18 +68,47 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun handleEdgeToEdge() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
-            val topBar = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(
-                left = topBar.left,
-                right = topBar.right,
-                top = topBar.top,
-                bottom = topBar.bottom
-            )
+    private fun ActivityMainBinding.handleEdgeToEdge() {
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
 
-            WindowInsetsCompat.CONSUMED
+            playerSheetController.onBottomInsetChanged(bars.bottom)
+            recyclerView.updatePadding(top = bars.top, bottom = bars.bottom)
+            expandedPlayer.root.updatePadding(top = bars.top, bottom = bars.bottom)
+
+            insets
         }
+    }
+
+    /**
+     * Setups the player sheet animation along with its expand and collapsed states.
+     *
+     * @return BottomSheetBehavior<*> - needed to set up insets in edge-to-edge configuration
+     * **/
+    private fun ActivityMainBinding.setUpPlayerSheet(): BottomSheetBehavior<*> {
+        val bottomSheetBehavior = BottomSheetBehavior.from<FrameLayout>(playerSheet).apply {
+            // This flag allows to fully hide FrameLayout under the screen
+            isGestureInsetBottomIgnored = true
+        }
+
+        val collapsedPlayer = collapsedPlayer.root
+        val expandedPlayer = expandedPlayer.root
+
+        fun applyAlpha(value: Float) {
+            collapsedPlayer.alpha = (1 - value/0.3f).coerceIn(0f, 1f)
+            expandedPlayer.alpha = value/0.6f.coerceIn(0f, 1f)
+        }
+
+        bottomSheetBehavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+            override fun onStateChanged(bottomSheet: View, state: Int) { }
+
+            override fun onSlide(bottomSheet: View, progress: Float) { applyAlpha(progress) }
+        })
+
+        if (bottomSheetBehavior.state == BottomSheetBehavior.STATE_COLLAPSED) applyAlpha(0f)
+        else applyAlpha(1f)
+
+        return bottomSheetBehavior
     }
 
     private fun ActivityMainBinding.collectTracks() {
@@ -75,6 +118,14 @@ class MainActivity : AppCompatActivity() {
 
         collectLatestState(viewModel.trackItems) { trackItems ->
             adapter.submitList(trackItems)
+        }
+    }
+
+    private fun ActivityMainBinding.collectPlaybackInfo() {
+        collectLatestState(viewModel.playbackInfoItem) { playbackInfoItem ->
+            playbackInfoItem?.let {
+                playerSheetController.onTrackSelectionChanged(it.trackItem != null)
+            }
         }
     }
 
