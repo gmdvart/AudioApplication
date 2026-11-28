@@ -36,7 +36,6 @@ class TrackListItemAdapter(
             with(binding) {
                 songTitle.text = trackItem.title
                 songArtist.text = trackItem.artist
-                songDuration.text = trackItem.totalDuration
             }
         }
     }
@@ -48,7 +47,9 @@ class TrackListItemAdapter(
             }
 
             override fun areContentsTheSame(trackItem0: TrackItem, trackItem1: TrackItem): Boolean {
-                return trackItem0 == trackItem1
+                return trackItem0.isSelected == trackItem1.isSelected &&
+                        trackItem0.title == trackItem1.title &&
+                        trackItem0.artist == trackItem1.artist
             }
         }
     }

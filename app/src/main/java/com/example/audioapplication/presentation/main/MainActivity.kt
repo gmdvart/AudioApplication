@@ -3,7 +3,6 @@ package com.example.audioapplication.presentation.main
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
 import androidx.activity.result.ActivityResultLauncher
@@ -18,6 +17,7 @@ import com.example.audioapplication.R
 import com.example.audioapplication.appComponent
 import com.example.audioapplication.databinding.ActivityMainBinding
 import com.example.audioapplication.presentation.adapter.TrackListItemAdapter
+import com.example.audioapplication.presentation.main.controller.CollapsedPlayerController
 import com.example.audioapplication.presentation.main.controller.PlayerSheetController
 import com.example.audioapplication.presentation.util.collectLatestState
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -73,7 +73,7 @@ class MainActivity : AppCompatActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
 
             playerSheetController.onBottomInsetChanged(bars.bottom)
-            recyclerView.updatePadding(top = bars.top, bottom = bars.bottom)
+            recyclerView.updatePadding(top = bars.top)
             expandedPlayer.root.updatePadding(top = bars.top, bottom = bars.bottom)
 
             insets
@@ -112,12 +112,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun ActivityMainBinding.collectTracks() {
+        // Setting up tracks inside list
         val adapter = TrackListItemAdapter { position, trackItem -> viewModel.selectTrack(position) }
         recyclerView.adapter = adapter
         recyclerView.layoutManager = LinearLayoutManager(this@MainActivity)
 
+        val collapsedPlayerController = CollapsedPlayerController(
+            collapsedPlayer.viewPager,
+            {},
+            viewModel::skipToNext,
+            viewModel::skipToPrevious,
+        )
+
         collectLatestState(viewModel.trackItems) { trackItems ->
             adapter.submitList(trackItems)
+            collapsedPlayerController.submitTracks(trackItems)
         }
     }
 

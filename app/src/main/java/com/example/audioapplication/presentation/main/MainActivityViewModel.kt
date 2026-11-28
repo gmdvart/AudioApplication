@@ -9,6 +9,8 @@ import com.example.audioapplication.domain.main.usecases.GetCurrentTracksUseCase
 import com.example.audioapplication.domain.main.usecases.GetLibraryRootMediaItemUseCase
 import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCase
 import com.example.audioapplication.domain.main.usecases.SelectMediaItemUseCase
+import com.example.audioapplication.domain.main.usecases.SkipToNextUseCase
+import com.example.audioapplication.domain.main.usecases.SkipToPreviousUseCase
 import com.example.audioapplication.presentation.mappers.playbackinfo.toUiItem
 import com.example.audioapplication.presentation.mappers.track.toUiItem
 import com.example.audioapplication.presentation.models.PlaybackInfoItem
@@ -25,7 +27,9 @@ class MainActivityViewModel(
     private val browseMediaItemsUseCase: BrowseMediaItemsUseCase,
     private val getCurrentTracksUseCase: GetCurrentTracksUseCase,
     private val selectMediaItemUseCase: SelectMediaItemUseCase,
-    private val getPlaybackInfoUseCase: GetPlaybackInfoUseCase
+    private val getPlaybackInfoUseCase: GetPlaybackInfoUseCase,
+    private val skipToNextUseCase: SkipToNextUseCase,
+    private val skipToPreviousUseCase: SkipToPreviousUseCase
 ) : ViewModel() {
 
     val playbackInfoItem = getPlaybackInfoUseCase()
@@ -38,10 +42,11 @@ class MainActivityViewModel(
 
     val trackItems = combine(getCurrentTracksUseCase(), getPlaybackInfoUseCase()) {
         currentTracks, playbackInfo ->
-        currentTracks.map {
-            track -> track.toUiItem(
-                isSelected = playbackInfo.track?.id == track.id,
-                isPlaying = playbackInfo.isPlaying
+        currentTracks.map { track ->
+            val isSelected = playbackInfo.track?.id == track.id
+            track.toUiItem(
+                isSelected = isSelected,
+                isPlaying = isSelected && playbackInfo.isPlaying
             )
         }
     }
@@ -63,12 +68,22 @@ class MainActivityViewModel(
         selectMediaItemUseCase(position)
     }
 
+    fun skipToNext() {
+        skipToNextUseCase()
+    }
+
+    fun skipToPrevious() {
+        skipToPreviousUseCase()
+    }
+
     class Factory @Inject constructor(
         private val getLibraryRootMediaItemUseCase: GetLibraryRootMediaItemUseCase,
         private val browseMediaItemsUseCase: BrowseMediaItemsUseCase,
         private val getCurrentTracksUseCase: GetCurrentTracksUseCase,
         private val selectMediaItemUseCase: SelectMediaItemUseCase,
-        private val getPlaybackInfoUseCase: GetPlaybackInfoUseCase
+        private val getPlaybackInfoUseCase: GetPlaybackInfoUseCase,
+        private val skipToNextUseCase: SkipToNextUseCase,
+        private val skipToPreviousUseCase: SkipToPreviousUseCase,
     ) : ViewModelProvider.Factory {
 
         @Suppress("UNCHECKED_CAST")
@@ -79,7 +94,9 @@ class MainActivityViewModel(
                     browseMediaItemsUseCase,
                     getCurrentTracksUseCase,
                     selectMediaItemUseCase,
-                    getPlaybackInfoUseCase
+                    getPlaybackInfoUseCase,
+                    skipToNextUseCase,
+                    skipToPreviousUseCase,
                 ) as T
             throw IllegalArgumentException("Unknown ViewModel was provided for ${this::class.java.simpleName}")
         }
