@@ -144,16 +144,21 @@ class MusicServiceConnection @Inject constructor(private val context: Context) {
     }
 
     inner class ServiceConnectionPlayerListener : Player.Listener {
+
         override fun onEvents(player: Player, events: Player.Events) {
             if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) {
                 _playbackInfo.update { it.copy(isPlaying = player.isPlaying) }
             }
-            if (events.contains(Player.EVENT_MEDIA_METADATA_CHANGED) && player.playWhenReady) {
-                _playbackInfo.update {
-                    it.copy(
-                        track = player.currentMediaItem?.toTrack(),
-                        totalDuration = player.contentDuration
-                    )
+            if (events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_TIMELINE_CHANGED)) {
+                val playerDuration = player.duration
+                if (playerDuration != C.TIME_UNSET) {
+                    _playbackInfo.update {
+                        PlaybackInfo(
+                            track = player.currentMediaItem?.toTrack(),
+                            isPlaying = player.isPlaying,
+                            totalDuration = playerDuration
+                        )
+                    }
                 }
             }
         }

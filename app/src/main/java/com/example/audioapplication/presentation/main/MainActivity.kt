@@ -3,6 +3,7 @@ package com.example.audioapplication.presentation.main
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
 import androidx.activity.result.ActivityResultLauncher
@@ -33,6 +34,7 @@ class MainActivity : AppCompatActivity() {
     lateinit var factory: MainActivityViewModel.Factory
 
     private lateinit var playerSheetController: PlayerSheetController
+    private lateinit var collapsedPlayerController: CollapsedPlayerController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +53,12 @@ class MainActivity : AppCompatActivity() {
                         bottomSheetBehavior,
                         binding.recyclerView,
                         resources.getDimensionPixelSize(R.dimen.collapsed_player_height)
+                    )
+                    collapsedPlayerController = CollapsedPlayerController(
+                        binding.collapsedPlayer.viewPager,
+                        viewModel::playPause,
+                        viewModel::skipToNext,
+                        viewModel::skipToPrevious,
                     )
 
                     binding.handleEdgeToEdge()
@@ -117,13 +125,6 @@ class MainActivity : AppCompatActivity() {
         recyclerView.adapter = adapter
         recyclerView.layoutManager = LinearLayoutManager(this@MainActivity)
 
-        val collapsedPlayerController = CollapsedPlayerController(
-            collapsedPlayer.viewPager,
-            {},
-            viewModel::skipToNext,
-            viewModel::skipToPrevious,
-        )
-
         collectLatestState(viewModel.trackItems) { trackItems ->
             adapter.submitList(trackItems)
             collapsedPlayerController.submitTracks(trackItems)
@@ -133,7 +134,9 @@ class MainActivity : AppCompatActivity() {
     private fun ActivityMainBinding.collectPlaybackInfo() {
         collectLatestState(viewModel.playbackInfoItem) { playbackInfoItem ->
             playbackInfoItem?.let {
+                Log.d(TAG, "Updating playback info :$playbackInfoItem")
                 playerSheetController.onTrackSelectionChanged(it.trackItem != null)
+                collapsedPlayerController.updatePlaybackInfo(it)
             }
         }
     }

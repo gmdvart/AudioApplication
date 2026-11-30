@@ -5,4 +5,5 @@ data class PlaybackInfoItem(
     val isPlaying: Boolean,
     val totalDuration: String,
     val currentDuration: String,
+    val progress: Float,
 )

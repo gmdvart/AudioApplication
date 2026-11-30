@@ -2,6 +2,7 @@ package com.example.audioapplication.presentation.main.controller
 
 import androidx.viewpager2.widget.ViewPager2
 import com.example.audioapplication.presentation.adapter.CollapsedPlayerPagerAdapter
+import com.example.audioapplication.presentation.models.PlaybackInfoItem
 import com.example.audioapplication.presentation.models.TrackItem
 
 class CollapsedPlayerController(
@@ -37,6 +38,10 @@ class CollapsedPlayerController(
         }
     }
 
+    fun updatePlaybackInfo(playbackInfoItem: PlaybackInfoItem) {
+        adapter.updatePlaybackInfo(playbackInfoItem)
+    }
+
     inner class CollapsedPlayerPagerOnPageChangeCallback() : ViewPager2.OnPageChangeCallback() {
         private var currentItem: Int = -1
 
@@ -52,8 +57,8 @@ class CollapsedPlayerController(
 
                     val end = viewPager.currentItem
 
-                    if (end == start + 1) onSkipToNextClicked()
-                    if (end == start - 1) onSkipToPreviousClicked()
+                    if (end > start) onSkipToNextClicked()
+                    if (end < start) onSkipToPreviousClicked()
 
                     if (end != start) intendedItemIndex = end
                 }

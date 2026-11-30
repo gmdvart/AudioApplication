@@ -12,6 +12,8 @@ import com.example.audioapplication.domain.main.usecases.GetLibraryRootMediaItem
 import com.example.audioapplication.domain.main.usecases.GetLibraryRootMediaItemUseCaseImpl
 import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCase
 import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCaseImpl
+import com.example.audioapplication.domain.main.usecases.PlayPauseUseCase
+import com.example.audioapplication.domain.main.usecases.PlayPauseUseCaseImpl
 import com.example.audioapplication.domain.main.usecases.SelectMediaItemUseCase
 import com.example.audioapplication.domain.main.usecases.SelectMediaItemUseCaseImpl
 import com.example.audioapplication.domain.main.usecases.SkipToNextUseCase
@@ -49,4 +51,7 @@ abstract class BinderModule {
 
     @Binds
     abstract fun bindSkipToPreviousUseCase(skipToPreviousUseCaseImpl: SkipToPreviousUseCaseImpl): SkipToPreviousUseCase
+
+    @Binds
+    abstract fun bindPlayPauseUseCase(playPauseUseCaseImpl: PlayPauseUseCaseImpl): PlayPauseUseCase
 }

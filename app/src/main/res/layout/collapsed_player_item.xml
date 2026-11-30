@@ -36,18 +36,18 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
-                tools:progress="50"/>
+                tools:progress="33"/>
 
         <ImageView
                 android:id="@+id/playPauseImageView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/content_description_play_pause"
+                android:src="@drawable/ic_play_pause"
                 android:minWidth="@dimen/icon_small_size"
                 android:minHeight="@dimen/icon_small_size"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toTopOf="@id/progressIndicator"
-                android:src="@drawable/play_rounded"/>
+                app:layout_constraintBottom_toTopOf="@id/progressIndicator"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

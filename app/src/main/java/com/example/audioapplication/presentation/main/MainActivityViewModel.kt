@@ -1,6 +1,5 @@
 package com.example.audioapplication.presentation.main
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -8,12 +7,12 @@ import com.example.audioapplication.domain.main.usecases.BrowseMediaItemsUseCase
 import com.example.audioapplication.domain.main.usecases.GetCurrentTracksUseCase
 import com.example.audioapplication.domain.main.usecases.GetLibraryRootMediaItemUseCase
 import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCase
+import com.example.audioapplication.domain.main.usecases.PlayPauseUseCase
 import com.example.audioapplication.domain.main.usecases.SelectMediaItemUseCase
 import com.example.audioapplication.domain.main.usecases.SkipToNextUseCase
 import com.example.audioapplication.domain.main.usecases.SkipToPreviousUseCase
 import com.example.audioapplication.presentation.mappers.playbackinfo.toUiItem
 import com.example.audioapplication.presentation.mappers.track.toUiItem
-import com.example.audioapplication.presentation.models.PlaybackInfoItem
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -29,7 +28,8 @@ class MainActivityViewModel(
     private val selectMediaItemUseCase: SelectMediaItemUseCase,
     private val getPlaybackInfoUseCase: GetPlaybackInfoUseCase,
     private val skipToNextUseCase: SkipToNextUseCase,
-    private val skipToPreviousUseCase: SkipToPreviousUseCase
+    private val skipToPreviousUseCase: SkipToPreviousUseCase,
+    private val playPauseUseCase: PlayPauseUseCase,
 ) : ViewModel() {
 
     val playbackInfoItem = getPlaybackInfoUseCase()
@@ -76,6 +76,10 @@ class MainActivityViewModel(
         skipToPreviousUseCase()
     }
 
+    fun playPause() {
+        playPauseUseCase()
+    }
+
     class Factory @Inject constructor(
         private val getLibraryRootMediaItemUseCase: GetLibraryRootMediaItemUseCase,
         private val browseMediaItemsUseCase: BrowseMediaItemsUseCase,
@@ -84,6 +88,7 @@ class MainActivityViewModel(
         private val getPlaybackInfoUseCase: GetPlaybackInfoUseCase,
         private val skipToNextUseCase: SkipToNextUseCase,
         private val skipToPreviousUseCase: SkipToPreviousUseCase,
+        private val playPauseUseCase: PlayPauseUseCase
     ) : ViewModelProvider.Factory {
 
         @Suppress("UNCHECKED_CAST")
@@ -97,6 +102,7 @@ class MainActivityViewModel(
                     getPlaybackInfoUseCase,
                     skipToNextUseCase,
                     skipToPreviousUseCase,
+                    playPauseUseCase
                 ) as T
             throw IllegalArgumentException("Unknown ViewModel was provided for ${this::class.java.simpleName}")
         }
