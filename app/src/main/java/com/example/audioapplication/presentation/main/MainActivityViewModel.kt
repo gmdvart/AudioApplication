@@ -8,6 +8,7 @@ import com.example.audioapplication.domain.main.usecases.GetCurrentTracksUseCase
 import com.example.audioapplication.domain.main.usecases.GetLibraryRootMediaItemUseCase
 import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCase
 import com.example.audioapplication.domain.main.usecases.PlayPauseUseCase
+import com.example.audioapplication.domain.main.usecases.SeekToUseCase
 import com.example.audioapplication.domain.main.usecases.SelectMediaItemUseCase
 import com.example.audioapplication.domain.main.usecases.SkipToNextUseCase
 import com.example.audioapplication.domain.main.usecases.SkipToPreviousUseCase
@@ -30,6 +31,7 @@ class MainActivityViewModel(
     private val skipToNextUseCase: SkipToNextUseCase,
     private val skipToPreviousUseCase: SkipToPreviousUseCase,
     private val playPauseUseCase: PlayPauseUseCase,
+    private val seekToUseCase: SeekToUseCase,
 ) : ViewModel() {
 
     val playbackInfoItem = getPlaybackInfoUseCase()
@@ -80,6 +82,10 @@ class MainActivityViewModel(
         playPauseUseCase()
     }
 
+    fun seekTo(positionMs: Long) {
+        seekToUseCase(positionMs)
+    }
+
     class Factory @Inject constructor(
         private val getLibraryRootMediaItemUseCase: GetLibraryRootMediaItemUseCase,
         private val browseMediaItemsUseCase: BrowseMediaItemsUseCase,
@@ -88,7 +94,8 @@ class MainActivityViewModel(
         private val getPlaybackInfoUseCase: GetPlaybackInfoUseCase,
         private val skipToNextUseCase: SkipToNextUseCase,
         private val skipToPreviousUseCase: SkipToPreviousUseCase,
-        private val playPauseUseCase: PlayPauseUseCase
+        private val playPauseUseCase: PlayPauseUseCase,
+        private val seekToUseCase: SeekToUseCase
     ) : ViewModelProvider.Factory {
 
         @Suppress("UNCHECKED_CAST")
@@ -102,7 +109,8 @@ class MainActivityViewModel(
                     getPlaybackInfoUseCase,
                     skipToNextUseCase,
                     skipToPreviousUseCase,
-                    playPauseUseCase
+                    playPauseUseCase,
+                    seekToUseCase
                 ) as T
             throw IllegalArgumentException("Unknown ViewModel was provided for ${this::class.java.simpleName}")
         }

@@ -1,6 +1,5 @@
 package com.example.audioapplication.presentation.adapter
 
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -64,8 +63,6 @@ class CollapsedPlayerPagerAdapter(
         position: Int,
         payloads: List<Any?>
     ) {
-        Log.d("PagerDebug", "payloads=$payloads")
-
         val item = getItem(position)
 
         if (payloads.isEmpty()) holder.bind(item)

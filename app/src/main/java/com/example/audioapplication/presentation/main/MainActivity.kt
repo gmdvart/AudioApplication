@@ -19,6 +19,7 @@ import com.example.audioapplication.appComponent
 import com.example.audioapplication.databinding.ActivityMainBinding
 import com.example.audioapplication.presentation.adapter.TrackListItemAdapter
 import com.example.audioapplication.presentation.main.controller.CollapsedPlayerController
+import com.example.audioapplication.presentation.main.controller.ExpandedPlayerController
 import com.example.audioapplication.presentation.main.controller.PlayerSheetController
 import com.example.audioapplication.presentation.util.collectLatestState
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -35,6 +36,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var playerSheetController: PlayerSheetController
     private lateinit var collapsedPlayerController: CollapsedPlayerController
+    private lateinit var expandedPlayerController: ExpandedPlayerController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,6 +61,13 @@ class MainActivity : AppCompatActivity() {
                         viewModel::playPause,
                         viewModel::skipToNext,
                         viewModel::skipToPrevious,
+                    )
+                    expandedPlayerController = ExpandedPlayerController(
+                        binding.expandedPlayer,
+                        viewModel::playPause,
+                        viewModel::skipToNext,
+                        viewModel::skipToPrevious,
+                        viewModel::seekTo
                     )
 
                     binding.handleEdgeToEdge()
@@ -134,9 +143,9 @@ class MainActivity : AppCompatActivity() {
     private fun ActivityMainBinding.collectPlaybackInfo() {
         collectLatestState(viewModel.playbackInfoItem) { playbackInfoItem ->
             playbackInfoItem?.let {
-                Log.d(TAG, "Updating playback info :$playbackInfoItem")
                 playerSheetController.onTrackSelectionChanged(it.trackItem != null)
                 collapsedPlayerController.updatePlaybackInfo(it)
+                expandedPlayerController.updatePlaybackInfo(it)
             }
         }
     }

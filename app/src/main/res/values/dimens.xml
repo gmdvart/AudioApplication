@@ -6,6 +6,6 @@
     <dimen name="collapsed_player_height">64dp</dimen>
     <dimen name="icon_small_size">24dp</dimen>
     <dimen name="icon_large_size">48dp</dimen>
-    <dimen name="album_art_size_large">256dp</dimen>
+    <dimen name="album_art_size_large">320dp</dimen>
     <dimen name="album_art_size_small">96dp</dimen>
 </resources>

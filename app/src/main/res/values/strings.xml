@@ -10,4 +10,5 @@
     <string name="content_description_song_album_art">Song\'s album art</string>
 
     <string name="all_songs_title">All Songs</string>
+    <string name="duration_default_value">00:00</string>
 </resources>

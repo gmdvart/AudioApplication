@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorPrimaryFixedDim"
+        android:alpha="0"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
+        tools:layout_width="match_parent"
+        tools:layout_height="match_parent"
+        tools:alpha="1">
+
+    <ImageView
+            android:id="@+id/albumArtImageView"
+            android:layout_width="@dimen/album_art_size_large"
+            android:layout_height="@dimen/album_art_size_large"
+            android:contentDescription="@string/content_description_song_album_art"
+            app:layout_constraintStart_toEndOf="@id/progressSlider"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            tools:src="?attr/colorOnPrimaryContainer"/>
+
+    <TextView
+            android:id="@+id/artistTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="@id/progressSlider"
+            app:layout_constraintBottom_toTopOf="@id/titleTextView"
+            tools:text="Title"/>
+
+    <TextView
+            android:id="@+id/titleTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="@id/progressSlider"
+            app:layout_constraintBottom_toTopOf="@id/progressSlider"
+            tools:text="Artist"/>
+
+    <ImageView
+            android:id="@+id/previousImageView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="@dimen/icon_large_size"
+            android:minHeight="@dimen/icon_large_size"
+            android:contentDescription="@string/content_description_skip_previous"
+            android:src="@drawable/skip_previous_rounded"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/playPauseImageView"
+            app:layout_constraintTop_toTopOf="@id/playPauseImageView"/>
+
+    <ImageView
+            android:id="@+id/playPauseImageView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="@dimen/icon_large_size"
+            android:minHeight="@dimen/icon_large_size"
+            android:contentDescription="@string/content_description_play_pause"
+            android:src="@drawable/ic_play_pause"
+            app:layout_constraintStart_toEndOf="@id/previousImageView"
+            app:layout_constraintEnd_toStartOf="@id/nextImageView"
+            app:layout_constraintTop_toBottomOf="@id/currentDurationTextView"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+    <ImageView
+            android:id="@+id/nextImageView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="@dimen/icon_large_size"
+            android:minHeight="@dimen/icon_large_size"
+            android:contentDescription="@string/content_description_skip_next"
+            android:src="@drawable/skip_next_rounded"
+            app:layout_constraintStart_toEndOf="@id/playPauseImageView"
+            app:layout_constraintEnd_toStartOf="@id/albumArtImageView"
+            app:layout_constraintTop_toTopOf="@id/playPauseImageView"/>
+
+    <com.google.android.material.slider.Slider
+            android:id="@+id/progressSlider"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:valueFrom="0.0"
+            android:valueTo="1.0"
+            app:layout_constraintStart_toStartOf="@id/previousImageView"
+            app:layout_constraintEnd_toEndOf="@id/nextImageView"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            tools:value="0.1"/>
+
+    <TextView
+            android:id="@+id/currentDurationTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/duration_default_value"
+            app:layout_constraintStart_toStartOf="@id/progressSlider"
+            app:layout_constraintTop_toBottomOf="@id/progressSlider"
+            tools:text="2:28"/>
+
+    <TextView
+            android:id="@+id/totalDurationTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/duration_default_value"
+            app:layout_constraintEnd_toEndOf="@id/progressSlider"
+            app:layout_constraintTop_toBottomOf="@id/progressSlider"
+            tools:text="13:37"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

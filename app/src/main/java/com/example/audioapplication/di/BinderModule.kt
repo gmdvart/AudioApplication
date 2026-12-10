@@ -14,6 +14,8 @@ import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCase
 import com.example.audioapplication.domain.main.usecases.GetPlaybackInfoUseCaseImpl
 import com.example.audioapplication.domain.main.usecases.PlayPauseUseCase
 import com.example.audioapplication.domain.main.usecases.PlayPauseUseCaseImpl
+import com.example.audioapplication.domain.main.usecases.SeekToUseCase
+import com.example.audioapplication.domain.main.usecases.SeekToUseCaseImpl
 import com.example.audioapplication.domain.main.usecases.SelectMediaItemUseCase
 import com.example.audioapplication.domain.main.usecases.SelectMediaItemUseCaseImpl
 import com.example.audioapplication.domain.main.usecases.SkipToNextUseCase
@@ -54,4 +56,7 @@ abstract class BinderModule {
 
     @Binds
     abstract fun bindPlayPauseUseCase(playPauseUseCaseImpl: PlayPauseUseCaseImpl): PlayPauseUseCase
+
+    @Binds
+    abstract fun bindSeekToUseCase(seekToUseCaseImpl: SeekToUseCaseImpl) : SeekToUseCase
 }

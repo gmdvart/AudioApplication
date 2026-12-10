@@ -12,6 +12,7 @@ import com.example.audioapplication.data.service.constants.K
 import com.example.audioapplication.data.service.mapper.toTrack
 import com.example.audioapplication.domain.main.model.PlaybackInfo
 import com.example.audioapplication.domain.main.model.Track
+import com.example.audioapplication.presentation.main.controller.ExpandedPlayerController
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.CoroutineScope
@@ -156,10 +157,18 @@ class MusicServiceConnection @Inject constructor(private val context: Context) {
                         PlaybackInfo(
                             track = player.currentMediaItem?.toTrack(),
                             isPlaying = player.isPlaying,
-                            totalDuration = playerDuration
+                            totalDuration = playerDuration,
+                            currentDuration = player.currentPosition,
+                            artworkData = player.mediaMetadata.artworkData
                         )
                     }
                 }
+            }
+            if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)) {
+                _playbackInfo.update { it.copy(currentDuration = player.currentPosition) }
+            }
+            if (events.contains(Player.EVENT_MEDIA_METADATA_CHANGED)) {
+                _playbackInfo.update { it.copy(artworkData = player.mediaMetadata.artworkData) }
             }
         }
     }
