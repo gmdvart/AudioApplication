@@ -5,4 +5,33 @@
 <!--    Theme colors-->
     <color name="brand">#FF444444</color>
     <color name="selected">#AFAFAF</color>
+<!--    Brand colors-->
+    <!-- Primary -->
+    <color name="primary">#C62828</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#FFDAD9</color>
+    <color name="on_primary_container">#5B1318</color>
+
+    <!-- Secondary -->
+    <color name="secondary">#655B5C</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_container">#EDE0E0</color>
+    <color name="on_secondary_container">#251D1F</color>
+
+    <!-- Surface -->
+    <color name="surface">#FAF8F8</color>
+    <color name="on_surface">#201A1A</color>
+    <color name="surface_variant">#EDE5E5</color>
+    <color name="on_surface_variant">#514646</color>
+
+    <!-- Surface containers -->
+    <color name="surface_container_lowest">#FFFFFF</color>
+    <color name="surface_container_low">#F5F1F1</color>
+    <color name="surface_container">#F0EBEB</color>
+    <color name="surface_container_high">#EAE5E5</color>
+    <color name="surface_container_highest">#E4DFDF</color>
+
+    <!-- Outline -->
+    <color name="outline">#827575</color>
+    <color name="outline_variant">#D5C9C9</color>
 </resources>

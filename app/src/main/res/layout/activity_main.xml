@@ -8,13 +8,35 @@
         android:layout_height="match_parent"
         tools:context=".presentation.main.MainActivity">
 
-    <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerView"
+    <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/libraryContainer"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingBottom="64dp"
-            tools:listitem="@layout/track_list_item"/>
+            android:layout_height="match_parent">
+        
+        <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/libraryToolBar"
+                android:layout_width="0dp"
+                android:layout_height="?attr/actionBarSize"
+                app:title="@string/library_title"
+                app:titleTextAppearance="@style/TextAppearance.AudioApplication.ScreenTitle"
+                app:contentInsetStart="@dimen/spacing_16"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerView"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:clipToPadding="false"
+                android:paddingHorizontal="@dimen/spacing_16"
+                android:paddingBottom="@dimen/collapsed_player_height"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/libraryToolBar"
+                app:layout_constraintBottom_toBottomOf="parent"
+                tools:listitem="@layout/track_list_item"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <TextView
             android:id="@+id/permissionsAreRequiredTextView"

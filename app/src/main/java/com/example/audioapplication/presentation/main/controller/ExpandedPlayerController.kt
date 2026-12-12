@@ -22,9 +22,9 @@ class ExpandedPlayerController(
 
     init {
         with(binding) {
-            playPauseImageView.setOnClickListener { onPlayPauseClick() }
-            previousImageView.setOnClickListener { onPreviousClick() }
-            nextImageView.setOnClickListener { onNextClick() }
+            playPauseButton.setOnClickListener { onPlayPauseClick() }
+            previousButton.setOnClickListener { onPreviousClick() }
+            nextButton.setOnClickListener { onNextClick() }
 
             setUpProgressSlider()
         }
@@ -44,7 +44,7 @@ class ExpandedPlayerController(
                 it.trackItem?.let { trackItem -> updateTrackInfo(trackItem) }
                 updateTrackProgress(it)
                 updateArtworkData(it.artworkData)
-                playPauseImageView.isSelected = it.isPlaying
+                playPauseButton.isSelected = it.isPlaying
             }
         }
     }

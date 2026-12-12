@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Typography -->
+
+    <style name="TextAppearance.AudioApplication.ScreenTitle"
+           parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.AudioApplication.TrackTitle"
+           parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.AudioApplication.TrackArtist"
+           parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="TextAppearance.AudioApplication.ExpandedTrackTitle"
+           parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.AudioApplication.Duration"
+           parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+
+    <!-- Shapes -->
+
+    <style name="ShapeAppearance.AudioApplication.PlayerCard"
+           parent="ShapeAppearance.Material3.Corner.Medium">
+        <item name="cornerSize">@dimen/corner_medium</item>
+    </style>
+
+    <style name="ShapeAppearance.AudioApplication.AlbumArt"
+           parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerSize">@dimen/corner_large</item>
+    </style>
+
+
+    <!-- Player card -->
+
+    <style name="Widget.AudioApplication.PlayerCard"
+           parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.AudioApplication.PlayerCard</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+
+    <!-- Player buttons -->
+
+    <style name="Widget.AudioApplication.Button.PlayPause"
+           parent="Widget.Material3.Button.IconButton.Filled">
+
+        <item name="android:minWidth">@dimen/touch_target_min</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+
+        <item name="android:gravity">center</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">@dimen/icon_size_medium</item>
+
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
+
+    </style>
+
+    <style name="Widget.AudioApplication.Button.Skip"
+           parent="Widget.Material3.Button.IconButton">
+
+        <item name="android:minWidth">@dimen/touch_target_min</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+
+        <item name="android:gravity">center</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">@dimen/icon_size_medium</item>
+
+    </style>
+
+
+    <!-- Playback progress -->
+
+    <style name="Widget.AudioApplication.LinearProgressIndicator"
+           parent="Widget.Material3.LinearProgressIndicator">
+        <item name="trackThickness">@dimen/player_progress_height</item>
+        <item name="indicatorColor">?attr/colorPrimary</item>
+        <item name="trackColor">?attr/colorOutlineVariant</item>
+        <item name="trackCornerRadius">2dp</item>
+    </style>
+</resources>

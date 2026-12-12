@@ -22,7 +22,7 @@ class CollapsedPlayerPagerAdapter(
             with(binding) {
                 titleTextView.text = item.title
                 artistTextView.text = item.artist
-                playPauseImageView.setOnClickListener { onPlayPauseClicked() }
+                playPauseButton.setOnClickListener { onPlayPauseClicked() }
             }
 
             bindProgress(item)
@@ -30,15 +30,16 @@ class CollapsedPlayerPagerAdapter(
         }
 
         fun bindProgress(item: TrackItem) {
-            if (item.id != playbackInfoItem?.trackItem?.id) return
+            // Updating progress only on valid track. When track switches visually progress should instantly fall to zero
+            val progress =
+                if (item.id == playbackInfoItem?.trackItem?.id) (playbackInfoItem!!.progress * 100).toInt()
+                else 0
 
-            binding.progressIndicator.setProgressCompat(
-                (playbackInfoItem!!.progress * 100).toInt(), false
-            )
+            binding.progressIndicator.setProgressCompat(progress, false)
         }
 
         fun bindPlayPause(item: TrackItem) {
-            binding.playPauseImageView.isSelected = item.isPlaying
+            binding.playPauseButton.isSelected = item.isPlaying
         }
     }
 
@@ -96,7 +97,8 @@ class CollapsedPlayerPagerAdapter(
             override fun getChangePayload(oldItem: TrackItem, newItem: TrackItem): Any? {
                 return if (oldItem.title == newItem.title
                     && oldItem.artist == newItem.artist
-                    && oldItem.isPlaying != newItem.isPlaying)
+                    && oldItem.isPlaying != newItem.isPlaying
+                )
                     PLAY_STATE_CHANGE
                 else
                     null

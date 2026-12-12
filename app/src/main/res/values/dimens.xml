@@ -1,11 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="margin_small">4dp</dimen>
-    <dimen name="margin_medium">12dp</dimen>
-    <dimen name="margin_large">16dp</dimen>
-    <dimen name="collapsed_player_height">64dp</dimen>
-    <dimen name="icon_small_size">24dp</dimen>
-    <dimen name="icon_large_size">48dp</dimen>
+    <!-- Spacing -->
+    <dimen name="spacing_4">4dp</dimen>
+    <dimen name="spacing_8">8dp</dimen>
+    <dimen name="spacing_12">12dp</dimen>
+    <dimen name="spacing_16">16dp</dimen>
+    <dimen name="spacing_24">24dp</dimen>
+    <dimen name="spacing_32">32dp</dimen>
+
+    <!-- Corner radius -->
+    <dimen name="corner_extra_small">4dp</dimen>
+    <dimen name="corner_small">8dp</dimen>
+    <dimen name="corner_medium">12dp</dimen>
+    <dimen name="corner_large">16dp</dimen>
+    <dimen name="corner_extra_large">28dp</dimen>
+
+    <!-- Icons -->
+    <dimen name="icon_size_small">16dp</dimen>
+    <dimen name="icon_size_medium">24dp</dimen>
+    <dimen name="icon_size_large">32dp</dimen>
+
+    <!-- Interactive elements -->
+    <dimen name="touch_target_min">48dp</dimen>
+    <dimen name="player_secondary_button_size">48dp</dimen>
+    <dimen name="player_primary_button_size">64dp</dimen>
+
+    <!-- Track list -->
+    <dimen name="track_item_min_height">72dp</dimen>
+
+    <!-- Player -->
+    <dimen name="collapsed_player_height">88dp</dimen>
+    <dimen name="player_progress_height">4dp</dimen>
     <dimen name="album_art_size_large">320dp</dimen>
     <dimen name="album_art_size_small">96dp</dimen>
+
+    <!-- Legacy dimensions (temporary) -->
+    <dimen name="margin_small">@dimen/spacing_4</dimen>
+    <dimen name="margin_medium">@dimen/spacing_12</dimen>
+    <dimen name="margin_large">@dimen/spacing_16</dimen>
+    <dimen name="icon_small_size">24dp</dimen>
+    <dimen name="icon_large_size">48dp</dimen>
 </resources>

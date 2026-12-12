@@ -1,108 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
         xmlns:android="http://schemas.android.com/apk/res/android"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorPrimaryFixedDim"
-        android:alpha="0"
         xmlns:app="http://schemas.android.com/apk/res-auto"
         xmlns:tools="http://schemas.android.com/tools"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        android:paddingHorizontal="@dimen/spacing_16"
+        android:alpha="0"
         tools:layout_width="match_parent"
         tools:layout_height="match_parent"
         tools:alpha="1">
-
-    <ImageView
+<!--    Album art-->
+    <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/albumArtImageView"
-            android:layout_width="@dimen/album_art_size_large"
-            android:layout_height="@dimen/album_art_size_large"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:shapeAppearance="@style/ShapeAppearance.AudioApplication.AlbumArt"
+            app:layout_constraintWidth_max="@dimen/album_art_size_large"
+            app:layout_constraintHeight_max="@dimen/album_art_size_large"
+            app:layout_constraintDimensionRatio="1:1"
             android:contentDescription="@string/content_description_song_album_art"
+            app:srcCompat="@drawable/ic_placeholder"
+            android:layout_marginVertical="@dimen/spacing_24"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            tools:src="?attr/colorOnPrimaryContainer"/>
-
-    <TextView
-            android:id="@+id/artistTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textStyle="bold"
-            app:layout_constraintStart_toStartOf="@id/albumArtImageView"
             app:layout_constraintBottom_toTopOf="@id/titleTextView"
+            android:scaleType="centerCrop"/>
+<!--    Track information-->
+    <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/titleTextView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.AudioApplication.ExpandedTrackTitle"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:layout_marginBottom="@dimen/spacing_4"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/artistTextView"
             tools:text="Title"/>
 
-    <TextView
-            android:id="@+id/titleTextView"
-            android:layout_width="wrap_content"
+    <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/artistTextView"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            app:layout_constraintStart_toStartOf="@id/albumArtImageView"
-            app:layout_constraintBottom_toTopOf="@id/albumArtImageView"
-            tools:text="Artist"/>
-
-    <ImageView
-            android:id="@+id/previousImageView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="@dimen/icon_large_size"
-            android:minHeight="@dimen/icon_large_size"
-            android:contentDescription="@string/content_description_skip_previous"
-            android:src="@drawable/skip_previous_rounded"
+            android:textAppearance="@style/TextAppearance.AudioApplication.TrackArtist"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:layout_marginBottom="@dimen/spacing_12"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/playPauseImageView"
-            app:layout_constraintTop_toTopOf="@id/playPauseImageView"/>
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/progressSlider"
+            tools:text="Artist"/>
+<!--    Playback controls-->
+    <com.google.android.material.button.MaterialButton
+            android:id="@+id/previousButton"
+            android:layout_width="@dimen/player_secondary_button_size"
+            android:layout_height="@dimen/player_secondary_button_size"
+            style="@style/Widget.AudioApplication.Button.Skip"
+            android:contentDescription="@string/content_description_skip_previous"
+            app:icon="@drawable/skip_previous_rounded"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/playPauseButton"
+            app:layout_constraintTop_toTopOf="@id/playPauseButton"
+            app:layout_constraintBottom_toBottomOf="@id/playPauseButton"
+            app:layout_constraintHorizontal_chainStyle="packed"/>
 
-    <ImageView
-            android:id="@+id/playPauseImageView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="@dimen/icon_large_size"
-            android:minHeight="@dimen/icon_large_size"
+    <com.google.android.material.button.MaterialButton
+            android:id="@+id/playPauseButton"
+            android:layout_width="@dimen/player_primary_button_size"
+            android:layout_height="@dimen/player_primary_button_size"
+            style="@style/Widget.AudioApplication.Button.PlayPause"
             android:contentDescription="@string/content_description_play_pause"
-            android:src="@drawable/ic_play_pause"
-            app:layout_constraintStart_toEndOf="@id/previousImageView"
-            app:layout_constraintEnd_toStartOf="@id/nextImageView"
-            app:layout_constraintTop_toBottomOf="@id/albumArtImageView"
-            app:layout_constraintBottom_toTopOf="@id/progressSlider"/>
+            app:icon="@drawable/ic_play_pause"
+            android:layout_marginHorizontal="@dimen/spacing_24"
+            android:layout_marginBottom="@dimen/spacing_24"
+            app:layout_constraintStart_toEndOf="@id/previousButton"
+            app:layout_constraintEnd_toStartOf="@id/nextButton"
+            app:layout_constraintBottom_toBottomOf="parent"/>
 
-    <ImageView
-            android:id="@+id/nextImageView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="@dimen/icon_large_size"
-            android:minHeight="@dimen/icon_large_size"
+    <com.google.android.material.button.MaterialButton
+            android:id="@+id/nextButton"
+            android:layout_width="@dimen/player_secondary_button_size"
+            android:layout_height="@dimen/player_secondary_button_size"
+            style="@style/Widget.AudioApplication.Button.Skip"
             android:contentDescription="@string/content_description_skip_next"
             android:src="@drawable/skip_next_rounded"
-            app:layout_constraintStart_toEndOf="@id/playPauseImageView"
+            app:icon="@drawable/skip_next_rounded"
+            app:layout_constraintStart_toEndOf="@id/playPauseButton"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/playPauseImageView"/>
-
+            app:layout_constraintTop_toTopOf="@id/playPauseButton"
+            app:layout_constraintBottom_toBottomOf="@id/playPauseButton"/>
+<!--    Progress information-->
     <com.google.android.material.slider.Slider
             android:id="@+id/progressSlider"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:valueFrom="0.0"
             android:valueTo="1.0"
-            app:layout_constraintStart_toStartOf="@id/previousImageView"
-            app:layout_constraintEnd_toEndOf="@id/nextImageView"
-            app:layout_constraintTop_toBottomOf="@id/playPauseImageView"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:labelBehavior="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/currentDurationTextView"
             tools:value="0.1"/>
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
             android:id="@+id/currentDurationTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/duration_default_value"
-            app:layout_constraintStart_toStartOf="@id/progressSlider"
-            app:layout_constraintTop_toBottomOf="@id/progressSlider"
+            android:textAppearance="@style/TextAppearance.AudioApplication.Duration"
+            android:layout_marginBottom="@dimen/spacing_24"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/playPauseButton"
             tools:text="2:28"/>
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
             android:id="@+id/totalDurationTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/duration_default_value"
-            app:layout_constraintEnd_toEndOf="@id/progressSlider"
-            app:layout_constraintTop_toBottomOf="@id/progressSlider"
+            android:textAppearance="@style/TextAppearance.AudioApplication.Duration"
+            app:layout_constraintBaseline_toBaselineOf="@id/currentDurationTextView"
+            app:layout_constraintEnd_toEndOf="parent"
             tools:text="13:37"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

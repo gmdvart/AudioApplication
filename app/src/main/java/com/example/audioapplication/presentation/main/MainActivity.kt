@@ -90,7 +90,7 @@ class MainActivity : AppCompatActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
 
             playerSheetController.onBottomInsetChanged(bars.bottom)
-            recyclerView.updatePadding(top = bars.top)
+            libraryContainer.updatePadding(top = bars.top)
             expandedPlayer.root.updatePadding(top = bars.top, bottom = bars.bottom)
 
             insets
