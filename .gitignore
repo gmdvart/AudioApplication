@@ -13,3 +13,5 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Internal project documentation
+/PROJECT_CONTEXT.md

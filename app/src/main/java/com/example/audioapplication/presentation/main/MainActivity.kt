@@ -3,7 +3,6 @@ package com.example.audioapplication.presentation.main
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
 import androidx.activity.result.ActivityResultLauncher
@@ -28,9 +27,13 @@ import javax.inject.Inject
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private lateinit var activityResultLauncher: ActivityResultLauncher<Array<String>>
+    private lateinit var activityResultLauncher: ActivityResultLauncher<String>
+    private val audioPermission: String
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO
+        else Manifest.permission.READ_EXTERNAL_STORAGE
 
     private val viewModel: MainActivityViewModel by viewModels { factory }
+
     @Inject
     lateinit var factory: MainActivityViewModel.Factory
 
@@ -44,45 +47,39 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         activityResultLauncher =
-            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
-                if (permissions[Manifest.permission.WAKE_LOCK] == true
-                    && permissions[Manifest.permission.READ_MEDIA_AUDIO] == true
-                ) {
-                    applicationContext.appComponent.inject(this)
-
-                    val bottomSheetBehavior = binding.setUpPlayerSheet()
-                    playerSheetController = PlayerSheetController(
-                        bottomSheetBehavior,
-                        binding.recyclerView,
-                        resources.getDimensionPixelSize(R.dimen.collapsed_player_height)
-                    )
-                    collapsedPlayerController = CollapsedPlayerController(
-                        binding.collapsedPlayer.viewPager,
-                        viewModel::playPause,
-                        viewModel::skipToNext,
-                        viewModel::skipToPrevious,
-                    )
-                    expandedPlayerController = ExpandedPlayerController(
-                        binding.expandedPlayer,
-                        viewModel::playPause,
-                        viewModel::skipToNext,
-                        viewModel::skipToPrevious,
-                        viewModel::seekTo
-                    )
-
-                    binding.handleEdgeToEdge()
-                    binding.collectPlaybackInfo()
-                    binding.collectTracks()
-                } else {
-                    binding.permissionsAreRequiredTextView.visibility = View.VISIBLE
-                }
+            registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+                if (isGranted) initializeUi()
+                else binding.permissionsAreRequiredTextView.visibility = View.VISIBLE
             }
-        activityResultLauncher.launch(
-            arrayOf(
-                Manifest.permission.WAKE_LOCK,
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO else ""
-            )
+        activityResultLauncher.launch(audioPermission)
+    }
+
+    private fun initializeUi() {
+        applicationContext.appComponent.inject(this)
+
+        val bottomSheetBehavior = binding.setUpPlayerSheet()
+        playerSheetController = PlayerSheetController(
+            bottomSheetBehavior,
+            binding.recyclerView,
+            resources.getDimensionPixelSize(R.dimen.collapsed_player_height)
         )
+        collapsedPlayerController = CollapsedPlayerController(
+            binding.collapsedPlayer.viewPager,
+            viewModel::playPause,
+            viewModel::skipToNext,
+            viewModel::skipToPrevious,
+        )
+        expandedPlayerController = ExpandedPlayerController(
+            binding.expandedPlayer,
+            viewModel::playPause,
+            viewModel::skipToNext,
+            viewModel::skipToPrevious,
+            viewModel::seekTo
+        )
+
+        binding.handleEdgeToEdge()
+        binding.collectPlaybackInfo()
+        binding.collectTracks()
     }
 
     private fun ActivityMainBinding.handleEdgeToEdge() {
@@ -112,14 +109,16 @@ class MainActivity : AppCompatActivity() {
         val expandedPlayer = expandedPlayer.root
 
         fun applyAlpha(value: Float) {
-            collapsedPlayer.alpha = (1 - value/0.3f).coerceIn(0f, 1f)
-            expandedPlayer.alpha = value/0.6f.coerceIn(0f, 1f)
+            collapsedPlayer.alpha = (1 - value / 0.3f).coerceIn(0f, 1f)
+            expandedPlayer.alpha = value / 0.6f.coerceIn(0f, 1f)
         }
 
         bottomSheetBehavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
-            override fun onStateChanged(bottomSheet: View, state: Int) { }
+            override fun onStateChanged(bottomSheet: View, state: Int) {}
 
-            override fun onSlide(bottomSheet: View, progress: Float) { applyAlpha(progress) }
+            override fun onSlide(bottomSheet: View, progress: Float) {
+                applyAlpha(progress)
+            }
         })
 
         if (bottomSheetBehavior.state == BottomSheetBehavior.STATE_COLLAPSED) applyAlpha(0f)
@@ -148,9 +147,5 @@ class MainActivity : AppCompatActivity() {
                 expandedPlayerController.updatePlaybackInfo(it)
             }
         }
-    }
-
-    companion object {
-        const val TAG = "MainActivity"
     }
 }
