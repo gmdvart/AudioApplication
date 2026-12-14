@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Audio Application</string>
+    <string name="app_name">Xpress</string>
     <string name="all_songs">All Songs</string>
     <string name="content_description_play_pause">Play or pause song</string>
     <string name="permission_grant_is_required">Permission grant is required!</string>
