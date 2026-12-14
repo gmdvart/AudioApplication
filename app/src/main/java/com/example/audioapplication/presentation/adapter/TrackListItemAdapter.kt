@@ -36,7 +36,7 @@ class TrackListItemAdapter(
                 songTitle.text = trackItem.title
                 songArtist.text = trackItem.artist
 
-                playingIndicator.visibility = if (trackItem.isPlaying) View.VISIBLE else View.GONE
+                playingIndicator.visibility = if (trackItem.isPlaying) View.VISIBLE else View.INVISIBLE
             }
         }
     }

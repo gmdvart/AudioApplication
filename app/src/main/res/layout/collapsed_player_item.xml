@@ -58,6 +58,7 @@
                 android:id="@+id/progressIndicator"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                style="@style/Widget.AudioApplication.LinearProgressIndicator"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
