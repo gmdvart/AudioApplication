@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<objectAnimator
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        android:propertyName="pathData"
+        android:duration="350"
+        android:valueType="pathType"
+        android:repeatCount="-1"
+        android:repeatMode="reverse"
+        android:interpolator="@android:interpolator/accelerate_decelerate"
+        android:valueFrom="M4,10 L4,14
+                       M8,6 L8,18
+                       M12,3 L12,21
+                       M16,8 L16,16
+                       M20,10 L20,14"
+        android:valueTo="M4,6 L4,18
+                     M8,10 L8,14
+                     M12,8 L12,16
+                     M16,3 L16,21
+                     M20,7 L20,17"/>

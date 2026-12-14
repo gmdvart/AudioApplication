@@ -1,8 +1,11 @@
 package com.example.audioapplication.presentation.adapter
 
+import android.animation.ValueAnimator
+import android.graphics.drawable.Animatable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -24,6 +27,21 @@ class TrackListItemAdapter(
         viewHolder.bind(position, trackModel)
     }
 
+    override fun onViewAttachedToWindow(holder: TrackListItemViewHolder) {
+        super.onViewAttachedToWindow(holder)
+        holder.syncPlayingIndicatorAnimation()
+    }
+
+    override fun onViewDetachedFromWindow(holder: TrackListItemViewHolder) {
+        holder.stopPlayingIndicatorAnimation()
+        super.onViewDetachedFromWindow(holder)
+    }
+
+    override fun onViewRecycled(holder: TrackListItemViewHolder) {
+        holder.stopPlayingIndicatorAnimation()
+        super.onViewRecycled(holder)
+    }
+
     inner class TrackListItemViewHolder(
         private val binding: TrackListItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -37,7 +55,22 @@ class TrackListItemAdapter(
                 songArtist.text = trackItem.artist
 
                 playingIndicator.visibility = if (trackItem.isPlaying) View.VISIBLE else View.INVISIBLE
+                syncPlayingIndicatorAnimation()
             }
+        }
+
+        fun syncPlayingIndicatorAnimation() {
+            with(binding.playingIndicator) {
+                val animatable = (drawable as? Animatable) ?: return
+
+                if (isAttachedToWindow && isVisible && ValueAnimator.areAnimatorsEnabled()) {
+                    animatable.start()
+                }
+            }
+        }
+
+        fun stopPlayingIndicatorAnimation() {
+            (binding.playingIndicator as? Animatable)?.stop()
         }
     }
 

@@ -48,7 +48,7 @@
             android:layout_height="@dimen/icon_size_medium"
             android:visibility="invisible"
             android:importantForAccessibility="no"
-            app:srcCompat="@drawable/ic_playing"
+            app:srcCompat="@drawable/avd_playing"
             app:tint="?attr/colorPrimary"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
